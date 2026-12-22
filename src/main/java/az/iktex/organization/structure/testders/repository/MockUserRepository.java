@@ -2,12 +2,14 @@ package az.iktex.organization.structure.testders.repository;
 
 import az.iktex.organization.structure.testders.dto.request.CreateUserRequest;
 import az.iktex.organization.structure.testders.dto.response.UserInfoResponse;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
+@ConditionalOnProperty(name = "app.repository-type", havingValue = "mock")
 public class MockUserRepository implements UserRepository {
 
     private static final String MOCK_NAME = "Mock User";

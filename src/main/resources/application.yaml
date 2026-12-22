@@ -4,3 +4,6 @@ server:
     context-path: /test-demo
     session:
       timeout: 1m
+
+app:
+  repository-type: memory   # memory və ya mock

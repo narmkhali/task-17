@@ -10,6 +10,8 @@
 | GET | /api/v1/user-info/all |
 | POST | /api/v1/user-info/create |
 | GET | /api/v1/user-info/recent |
+| GET | /api/v1/scope-demo |
+| GET | /api/v1/stats |
 
 ## Bölmə 1: Singleton
 
@@ -136,3 +138,31 @@ Test: `UserInfoServiceTest`. Field injection-da konstruktor olmur, `new UserInfo
 ```
 UserRepository sayi: 2
 ```
+
+## Bölmə 6: Bonus
+
+### Tapşırıq 34
+`GET /api/v1/scope-demo` 3 dəfə çağırıldı:
+
+| Çağırış | singleton hashCode | prototype auditId 1 | prototype auditId 2 | requestId |
+|---|---|---|---|---|
+| 1 | 1031780408 | daca4284-... | 448495aa-... | 64325738 |
+| 2 | 1031780408 | efa30701-... | e48440cf-... | 60a93ba4 |
+| 3 | 1031780408 | 2ff2c1f1-... | 399107dd-... | c57ec240 |
+
+Singleton heç vaxt dəyişmir, prototype hər dəfə yenidir, requestId hər sorğuda dəyişir.
+
+### Tapşırıq 35
+`GET /api/v1/stats` bütün klientlər üçün eyni sayğacı göstərir, çünki `@ApplicationScope` bütün tətbiq üçün bir obyektdir.
+
+### Tapşırıq 36
+Repository `application.yaml`-dakı `app.repository-type` dəyərinə görə seçilir: `memory` və ya `mock`. `@ConditionalOnProperty` yalnız birini yaratdığı üçün `@Qualifier` artıq lazım deyil və `List<UserRepository>` 1 element verir.
+
+### Tapşırıq 37
+```
+InMemoryUserRepository yaradildi: 1977508673
+[BPP] before initialization: inMemoryUserRepository
+UserRepository hazirdir, 3 user yuklendi
+[BPP] after initialization: inMemoryUserRepository
+```
+Ardıcıllıq: konstruktor → `postProcessBeforeInitialization` → `@PostConstruct` → `postProcessAfterInitialization`. Proxy-lər sonuncu mərhələdə yaranır.

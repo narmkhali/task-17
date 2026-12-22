@@ -3,6 +3,7 @@ package az.iktex.organization.structure.testders.service;
 import az.iktex.organization.structure.testders.component.RecentlyViewedUsers;
 import az.iktex.organization.structure.testders.component.RequestContext;
 import az.iktex.organization.structure.testders.component.UserAuditLog;
+import az.iktex.organization.structure.testders.component.UserStatistics;
 import az.iktex.organization.structure.testders.dto.request.CreateUserRequest;
 import az.iktex.organization.structure.testders.dto.response.UserInfoResponse;
 import az.iktex.organization.structure.testders.repository.UserRepository;
@@ -28,7 +29,7 @@ class UserInfoServiceTest {
         userRepository = Mockito.mock(UserRepository.class);
         userAuditLogProvider = Mockito.mock(ObjectProvider.class);
         userInfoService = new UserInfoService(userRepository, List.of(userRepository), userAuditLogProvider,
-                new RequestContext(), new RecentlyViewedUsers());
+                new RequestContext(), new RecentlyViewedUsers(), new UserStatistics());
     }
 
     @Test
