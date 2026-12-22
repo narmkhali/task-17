@@ -106,3 +106,33 @@ Session `JSESSIONID` cookie-si ilə tanınır, incognito-nun cookie-ləri ayrıd
 
 ### Tapşırıq 25
 Request scope-da siyahı hər sorğuda yenidən yaranardı. `/1` sorğusunda əlavə olunan ID sorğu bitəndə silinərdi, `/recent` həmişə boş olardı.
+
+## Bölmə 5: Dependency Injection
+
+### Tapşırıq 27
+İki implementasiya olanda tətbiq **açılmadı** (`NoUniqueBeanDefinitionException`):
+
+```
+Parameter 0 of constructor in UserInfoService required a single bean, but 2 were found:
+	- inMemoryUserRepository
+	- mockUserRepository
+```
+
+### Tapşırıq 28
+`InMemoryUserRepository` üzərinə `@Primary` yazanda tətbiq açıldı, `/all` real user-ləri qaytardı.
+
+### Tapşırıq 29
+`@Primary` silindi, service konstruktorunda `@Qualifier("mockUserRepository")` yazıldı. `/all` 2 dənə `Mock User` qaytardı. (`task-5: di` commit-indəki vəziyyət.)
+
+### Tapşırıq 30 və 31
+Implementasiya olmadan tətbiq xətasız açıldı, çünki setter `@Autowired(required = false)`-dur. `ConsoleNotificationService` əlavə ediləndən sonra `createUser`-də `Xoş gəldin: ...` log-u çıxdı.
+
+### Tapşırıq 32
+Test: `UserInfoServiceTest`. Field injection-da konstruktor olmur, `new UserInfoService(mock)` kompilyasiya olunmur. Boş konstruktorla yaratsaq, field-ləri Spring doldurmadığı üçün `null` qalır və `NullPointerException` alınır. Ona görə constructor injection saxlanıldı.
+
+### Tapşırıq 33
+`List<UserRepository>` konstruktora **2 element** gətirdi: `inMemoryUserRepository` və `mockUserRepository`.
+
+```
+UserRepository sayi: 2
+```

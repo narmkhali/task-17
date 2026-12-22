@@ -7,6 +7,8 @@ import az.iktex.organization.structure.testders.dto.request.CreateUserRequest;
 import az.iktex.organization.structure.testders.dto.response.UserInfoResponse;
 import az.iktex.organization.structure.testders.repository.UserRepository;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,19 +18,29 @@ import java.util.List;
 public class UserInfoService {
 
     private final UserRepository userRepository;
+    private final List<UserRepository> userRepositories;
     private final ObjectProvider<UserAuditLog> userAuditLogProvider;
     private final RequestContext requestContext;
     private final RecentlyViewedUsers recentlyViewedUsers;
+    private NotificationService notificationService;
 
-    public UserInfoService(UserRepository userRepository,
+    public UserInfoService(@Qualifier("mockUserRepository") UserRepository userRepository,
+                           List<UserRepository> userRepositories,
                            ObjectProvider<UserAuditLog> userAuditLogProvider,
                            RequestContext requestContext,
                            RecentlyViewedUsers recentlyViewedUsers) {
         this.userRepository = userRepository;
+        this.userRepositories = userRepositories;
         this.userAuditLogProvider = userAuditLogProvider;
         this.requestContext = requestContext;
         this.recentlyViewedUsers = recentlyViewedUsers;
         System.out.println("UserInfoService yaradildi: " + this.hashCode());
+        System.out.println("UserRepository sayi: " + this.userRepositories.size());
+    }
+
+    @Autowired(required = false)
+    public void setNotificationService(NotificationService notificationService) {
+        this.notificationService = notificationService;
     }
 
     public UserInfoResponse getUserById(Long id) {
@@ -54,7 +66,11 @@ public class UserInfoService {
         UserAuditLog auditLog = userAuditLogProvider.getObject();
         auditLog.setAction("CREATE_USER");
         System.out.println("Audit: " + auditLog.getAuditId() + " " + auditLog.getAction());
-        return userRepository.createUser(createUserRequest);
 
+        UserInfoResponse user = userRepository.createUser(createUserRequest);
+        if (notificationService != null) {
+            notificationService.sendWelcome(user.getEmail());
+        }
+        return user;
     }
 }
