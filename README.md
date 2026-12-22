@@ -31,3 +31,27 @@ Singleton bean tək obyektdir, onu eyni anda bütün sorğu thread-ləri istifad
 - `counter++` üç addımdır (oxu, artır, yaz): iki thread eyni ID ala bilər.
 
 Ona görə `ConcurrentHashMap` və `AtomicLong` istifadə olundu.
+
+## Bölmə 2: Prototype
+
+### Tapşırıq 11
+`UserAuditLog` birbaşa konstruktora inject ediləndə 3 user üçün **1 fərqli auditId** göründü. Service singleton-dur, asılılığı yalnız bir dəfə, yaranarkən alır.
+
+```
+UserAuditLog yaradildi: 915495d6-2390-4a65-8638-306993b4c235
+Audit: 915495d6-2390-4a65-8638-306993b4c235 CREATE_USER
+Audit: 915495d6-2390-4a65-8638-306993b4c235 CREATE_USER
+Audit: 915495d6-2390-4a65-8638-306993b4c235 CREATE_USER
+```
+
+### Tapşırıq 12
+`ObjectProvider.getObject()` ilə hər çağırışda yeni obyekt yarandı, 3 user üçün **3 fərqli auditId** göründü.
+
+```
+Audit: 8b5bb4c1-9c66-4cf2-b563-e44eea9a0b60 CREATE_USER
+Audit: ed46ffc3-d133-40e7-a744-7210c7e215bf CREATE_USER
+Audit: ac55bce2-9016-4d6b-bc63-29c2e9daf072 CREATE_USER
+```
+
+### Tapşırıq 13
+`UserAuditLog`-un `@PreDestroy` log-u **çıxmadı**. Spring prototype bean-i yaradıb verir, sonra onu izləmir, ona görə destroy mərhələsini çağırmır. Təmizləmə obyekti istifadə edən kodun məsuliyyətidir.
