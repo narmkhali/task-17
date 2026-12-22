@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.component.RequestContext;
 import az.iktex.organization.structure.testders.component.UserAuditLog;
 import az.iktex.organization.structure.testders.dto.request.CreateUserRequest;
 import az.iktex.organization.structure.testders.dto.response.UserInfoResponse;
@@ -14,15 +15,19 @@ public class UserInfoService {
 
     private final UserRepository userRepository;
     private final ObjectProvider<UserAuditLog> userAuditLogProvider;
+    private final RequestContext requestContext;
 
     public UserInfoService(UserRepository userRepository,
-                           ObjectProvider<UserAuditLog> userAuditLogProvider) {
+                           ObjectProvider<UserAuditLog> userAuditLogProvider,
+                           RequestContext requestContext) {
         this.userRepository = userRepository;
         this.userAuditLogProvider = userAuditLogProvider;
+        this.requestContext = requestContext;
         System.out.println("UserInfoService yaradildi: " + this.hashCode());
     }
 
     public UserInfoResponse getUserById(Long id) {
+        System.out.println("[Service] requestId=" + requestContext.getRequestId());
         return userRepository.getUserById(id);
     }
 

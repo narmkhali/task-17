@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.controller;
 
+import az.iktex.organization.structure.testders.component.RequestContext;
 import az.iktex.organization.structure.testders.dto.request.CreateUserRequest;
 import az.iktex.organization.structure.testders.dto.response.UserInfoResponse;
 import az.iktex.organization.structure.testders.service.UserInfoService;
@@ -13,15 +14,22 @@ import java.util.List;
 public class UserInfoController {
 
     private final UserInfoService userInfoService;
+    private final RequestContext requestContext;
 
-    public UserInfoController(UserInfoService userInfoService) {
+    public UserInfoController(UserInfoService userInfoService, RequestContext requestContext) {
         this.userInfoService = userInfoService;
+        this.requestContext = requestContext;
         System.out.println("UserInfoController yaradildi: " + this.hashCode());
     }
 
     @GetMapping("/{id}")
     public UserInfoResponse getUserById(@PathVariable Long id) {
-        return userInfoService.getUserById(id);
+        System.out.println("[Controller] requestId=" + requestContext.getRequestId());
+        System.out.println("[Controller] requestContext sinfi: " + requestContext.getClass());
+        UserInfoResponse user = userInfoService.getUserById(id);
+        long durationMs = System.currentTimeMillis() - requestContext.getStartTime();
+        System.out.println("[Controller] sorgu " + durationMs + " ms cekdi");
+        return user;
     }
 
     @GetMapping("/all")

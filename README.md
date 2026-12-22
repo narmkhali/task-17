@@ -55,3 +55,36 @@ Audit: ac55bce2-9016-4d6b-bc63-29c2e9daf072 CREATE_USER
 
 ### Tapşırıq 13
 `UserAuditLog`-un `@PreDestroy` log-u **çıxmadı**. Spring prototype bean-i yaradıb verir, sonra onu izləmir, ona görə destroy mərhələsini çağırmır. Təmizləmə obyekti istifadə edən kodun məsuliyyətidir.
+
+## Bölmə 3: Request
+
+### Tapşırıq 16 və 17
+Bir sorğuda üç qatın `requestId`-si eynidir, növbəti sorğuda fərqlidir.
+
+```
+[Controller] requestId=ca43036f
+[Service] requestId=ca43036f
+[Repository] requestId=ca43036f
+[Controller] sorgu 3 ms cekdi
+[Controller] requestId=a2170384
+[Service] requestId=a2170384
+[Repository] requestId=a2170384
+[Controller] sorgu 0 ms cekdi
+```
+
+### Tapşırıq 18
+`@Scope("request")` (proxyMode olmadan) yazanda tətbiq **açılmadı**:
+
+```
+UnsatisfiedDependencyException: Error creating bean with name 'requestContext':
+Scope 'request' is not active for the current thread; consider defining a scoped proxy
+for this bean if you intend to refer to it from a singleton
+```
+
+Səbəb: singleton bean-lər açılışda yaranır, o vaxt HTTP sorğusu yoxdur. Həll: `proxyMode = ScopedProxyMode.TARGET_CLASS`. (`@RequestScope` bunu özü edir.)
+
+### Tapşırıq 19
+```
+class az.iktex.organization.structure.testders.component.RequestContext$$SpringCGLIB$$0
+```
+Singleton-a əsl obyekt yox, onun CGLIB proxy-si inject olunur. Proxy hər metod çağırışında cari sorğuya aid əsl `RequestContext`-i tapıb çağırışı ona ötürür.
