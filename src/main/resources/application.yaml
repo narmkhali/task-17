@@ -2,3 +2,5 @@ server:
   port: 8080
   servlet:
     context-path: /test-demo
+    session:
+      timeout: 1m

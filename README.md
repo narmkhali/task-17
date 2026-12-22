@@ -9,6 +9,7 @@
 | GET | /api/v1/user-info/{id} |
 | GET | /api/v1/user-info/all |
 | POST | /api/v1/user-info/create |
+| GET | /api/v1/user-info/recent |
 
 ## Bölmə 1: Singleton
 
@@ -88,3 +89,20 @@ Səbəb: singleton bean-lər açılışda yaranır, o vaxt HTTP sorğusu yoxdur.
 class az.iktex.organization.structure.testders.component.RequestContext$$SpringCGLIB$$0
 ```
 Singleton-a əsl obyekt yox, onun CGLIB proxy-si inject olunur. Proxy hər metod çağırışında cari sorğuya aid əsl `RequestContext`-i tapıb çağırışı ona ötürür.
+
+## Bölmə 4: Session
+
+### Tapşırıq 23
+`server.servlet.session.timeout: 1m`. Sorğu göndərmədən gözlədikdə `@PreDestroy` log-u çıxdı. Tomcat bitmiş session-ları vaxtaşırı yoxlayır, ona görə log 1 dəqiqədən bir az gec gələ bilər.
+
+```
+RecentlyViewedUsers mehv edildi, session bitdi: [1, 2, 3]
+```
+
+### Tapşırıq 24
+`/1, /3, /2, /1` açandan sonra `/recent` **1, 2, 3** ardıcıllığı ilə user-ləri qaytardı: təkrar yoxdur, ən yenisi əvvəldədir. Başqa session-da (incognito) `/recent` boş `[]` qaytardı.
+
+Session `JSESSIONID` cookie-si ilə tanınır, incognito-nun cookie-ləri ayrıdır. Postman-da cookie saxlanmasa və ya sorğular fərqli klientdən gedərsə, hər sorğu yeni session açır, ona görə `/recent` boş gələ bilər.
+
+### Tapşırıq 25
+Request scope-da siyahı hər sorğuda yenidən yaranardı. `/1` sorğusunda əlavə olunan ID sorğu bitəndə silinərdi, `/recent` həmişə boş olardı.

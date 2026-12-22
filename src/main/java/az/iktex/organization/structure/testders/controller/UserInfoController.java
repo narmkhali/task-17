@@ -43,4 +43,8 @@ public class UserInfoController {
         return userInfoService.createUser(createUserRequest);
     }
 
+    @GetMapping("/recent")
+    public List<UserInfoResponse> getRecentUsers() {
+        return userInfoService.getRecentUsers();
+    }
 }
